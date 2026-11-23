@@ -32,3 +32,13 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Local files
+.DS_Store
+.idea/
+trash/
+
+# Local experiment files
+/certs/
+/results/raw/
+/bin/
