@@ -18,18 +18,24 @@ func main() {
 func run() error {
 	address := flag.String("addr", tlslab.DefaultAddress, "server address")
 	ca := flag.String("ca", tlslab.DefaultCA, "test ca certificate")
+	groupName := flag.String("group", "x25519", "key exchange group")
 	flag.Parse()
 
-	config, err := tlslab.ClientConfig(*ca)
+	group, err := tlslab.ParseGroup(*groupName)
 	if err != nil {
 		return err
 	}
 
-	message, err := tlslab.Exchange(context.Background(), *address, config)
+	config, err := tlslab.ClientConfig(*ca, group)
 	if err != nil {
 		return err
 	}
 
-	fmt.Print(message)
+	result, err := tlslab.Exchange(context.Background(), *address, config)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("group=%s\n%s", result.Group, result.Message)
 	return nil
 }

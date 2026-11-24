@@ -17,19 +17,19 @@ const (
 	connectionTimeout = 5 * time.Second
 )
 
-func ServerConfig(certFile, keyFile string) (*tls.Config, error) {
+func ServerConfig(certFile, keyFile string, group tls.CurveID) (*tls.Config, error) {
 	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 	if err != nil {
 		return nil, fmt.Errorf("load server certificate: %w", err)
 	}
 
-	config := baseConfig()
+	config := baseConfig(group)
 	config.Certificates = []tls.Certificate{cert}
 
 	return config, nil
 }
 
-func ClientConfig(caFile string) (*tls.Config, error) {
+func ClientConfig(caFile string, group tls.CurveID) (*tls.Config, error) {
 	data, err := os.ReadFile(caFile)
 	if err != nil {
 		return nil, fmt.Errorf("read test ca: %w", err)
@@ -40,18 +40,29 @@ func ClientConfig(caFile string) (*tls.Config, error) {
 		return nil, fmt.Errorf("no valid certificates in %q", caFile)
 	}
 
-	config := baseConfig()
+	config := baseConfig(group)
 	config.RootCAs = roots
 	config.ServerName = "localhost"
 
 	return config, nil
 }
 
-func baseConfig() *tls.Config {
+func baseConfig(group tls.CurveID) *tls.Config {
 	return &tls.Config{
 		MinVersion:             tls.VersionTLS13,
 		MaxVersion:             tls.VersionTLS13,
-		CurvePreferences:       []tls.CurveID{tls.X25519},
+		CurvePreferences:       []tls.CurveID{group},
 		SessionTicketsDisabled: true,
+	}
+}
+
+func ParseGroup(name string) (tls.CurveID, error) {
+	switch name {
+	case "x25519":
+		return tls.X25519, nil
+	case "x25519mlkem768":
+		return tls.X25519MLKEM768, nil
+	default:
+		return 0, fmt.Errorf("unsupported key exchange group %q", name)
 	}
 }

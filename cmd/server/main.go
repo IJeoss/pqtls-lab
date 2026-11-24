@@ -19,9 +19,15 @@ func run() error {
 	address := flag.String("addr", tlslab.DefaultAddress, "listen address")
 	cert := flag.String("cert", tlslab.DefaultCert, "server certificate")
 	key := flag.String("key", tlslab.DefaultKey, "server private key")
+	groupName := flag.String("group", "x25519", "key exchange group")
 	flag.Parse()
 
-	config, err := tlslab.ServerConfig(*cert, *key)
+	group, err := tlslab.ParseGroup(*groupName)
+	if err != nil {
+		return err
+	}
+
+	config, err := tlslab.ServerConfig(*cert, *key, group)
 	if err != nil {
 		return err
 	}
@@ -34,7 +40,7 @@ func run() error {
 		_ = listener.Close()
 	}(listener)
 
-	log.Printf("listening on %s", listener.Addr())
+	log.Printf("listening on %s, group=%s", listener.Addr(), group)
 
 	for {
 		conn, err := listener.Accept()
