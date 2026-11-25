@@ -16,8 +16,11 @@ const (
 )
 
 type Result struct {
-	Message string
-	Group   tls.CurveID
+	Message           string
+	Group             tls.CurveID
+	HandshakeDuration time.Duration
+	SentBytes         int64
+	ReceivedBytes     int64
 }
 
 func ServeConn(raw net.Conn, config *tls.Config) error {
@@ -62,7 +65,8 @@ func Exchange(ctx context.Context, address string, config *tls.Config) (Result, 
 		return Result{}, fmt.Errorf("dial server: %w", err)
 	}
 
-	conn := tls.Client(raw, config)
+	counter := &countingConn{Conn: raw}
+	conn := tls.Client(counter, config)
 	defer func() {
 		_ = conn.Close()
 	}()
@@ -71,9 +75,13 @@ func Exchange(ctx context.Context, address string, config *tls.Config) (Result, 
 	if err := conn.SetDeadline(deadline); err != nil {
 		return Result{}, fmt.Errorf("set client deadline: %w", err)
 	}
+	started := time.Now()
 	if err := conn.HandshakeContext(ctx); err != nil {
 		return Result{}, fmt.Errorf("client handshake: %w", err)
 	}
+
+	duration := time.Since(started)
+	sent, received := counter.writtenBytes, counter.readBytes
 
 	state := conn.ConnectionState()
 	if state.Version != tls.VersionTLS13 || state.DidResume {
@@ -101,5 +109,5 @@ func Exchange(ctx context.Context, address string, config *tls.Config) (Result, 
 		return Result{}, errors.New("unexpected response")
 	}
 
-	return Result{string(buf), state.CurveID}, nil
+	return Result{Message: string(buf), Group: state.CurveID, HandshakeDuration: duration, SentBytes: sent, ReceivedBytes: received}, nil
 }

@@ -34,6 +34,14 @@ func TestExchange(t *testing.T) {
 			if result.Message != greeting {
 				t.Errorf("got message %q, want %q", result.Message, greeting)
 			}
+			if result.HandshakeDuration <= 0 {
+				t.Errorf("invalid handshake duration: %s", result.HandshakeDuration)
+			}
+
+			if result.SentBytes <= 0 || result.ReceivedBytes <= 0 {
+				t.Errorf("invalid traffic metrics: sent=%d, received=%d",
+					result.SentBytes, result.ReceivedBytes)
+			}
 		})
 	}
 }

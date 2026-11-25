@@ -36,6 +36,13 @@ func run() error {
 		return err
 	}
 
-	fmt.Printf("group=%s\n%s", result.Group, result.Message)
+	fmt.Printf(
+		"group=%s\nhandshake=%s\nsent=%d B\nreceived=%d B\n%s",
+		result.Group,
+		result.HandshakeDuration,
+		result.SentBytes,
+		result.ReceivedBytes,
+		result.Message,
+	)
 	return nil
 }
