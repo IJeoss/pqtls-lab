@@ -93,3 +93,17 @@ go run ./cmd/bench -group x25519 -warmup 10 -runs 100 > results/raw/x25519.csv
 - `runs` - количество измерений
 
 результаты экспортируются в CSV вместе с версией Go и параметрами платформы
+
+
+## криптографические микробенчмарки
+
+```bash
+go test -run '^$' -bench . -benchmem -count=5 ./internal/tlslab
+```
+
+измеряются отдельные операции X25519 и ML-KEM-768:
+
+- X25519 KeyGen и ECDH
+- ML-KEM-768 KeyGen, Encapsulate и Decapsulate
+
+метрики - время выполнения операции, объем и количество аллокаций
