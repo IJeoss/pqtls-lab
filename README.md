@@ -17,10 +17,11 @@
 - crypto/tls
 - crypto/mlkem
 - OpenSSL
+- Python 3
 
 ## текущий статус
 
-проект на начальном этапе разработки
+реализован экспериментальный стенд, проведены предварительные измерения
 
 
 ## генерация сертификатов
@@ -84,6 +85,7 @@ session resumption отключен
 
 ```bash
 mkdir -p results/raw
+go run ./cmd/bench -group x25519mlkem768 -warmup 10 -runs 100 > results/raw/x25519mlkem768.csv
 go run ./cmd/bench -group x25519 -warmup 10 -runs 100 > results/raw/x25519.csv
 ```
 
@@ -107,3 +109,16 @@ go test -run '^$' -bench . -benchmem -count=5 ./internal/tlslab
 - ML-KEM-768 KeyGen, Encapsulate и Decapsulate
 
 метрики - время выполнения операции, объем и количество аллокаций
+
+
+## обработка результатов
+
+```bash
+python3 scripts/summarize.py results/raw/x25519.csv results/raw/x25519mlkem768.csv
+```
+
+скрипт вычисляет медиану, среднее, p95 и относительное изменение времени handshake
+
+[методика экспериментов](docs/methodology.md)
+
+[источники](docs/references.md)
